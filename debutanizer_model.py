@@ -7,6 +7,8 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 # Load Data
 df = pd.read_csv('debutanizer_data.csv')
@@ -21,7 +23,6 @@ lr.fit(X_train, y_train)
 print("MLR Coefficients:", lr.coef_)
 
 # Principal Component Regression (PCR)
-
 scaler = StandardScaler()
 X_train_scale = scaler.fit_transform(X_train)
 X_test_scale = scaler.transform(X_test)
@@ -41,6 +42,28 @@ X_test_pca = pca.transform(X_test_scale)
 lr_pcr = LinearRegression()
 lr_pcr.fit(X_train_pca, y_train)
 print("PCR Coefficients:", lr_pcr.coef_)
+
+#ANN Model (MLPRegressor)
+ann = MLPRegressor(hidden_layer_sizes=(10, 10), activation='relu', solver='lbfgs', max_iter=5000, random_state=0)
+ann.fit(X_train_scale, y_train)
+
+predictions = {"MLR": lr.predict(X_test),
+               "PCR": lr_pcr.predict(X_test_pca),
+               "ANN": ann.predict(X_test_scale)}
+
+
+#Calculate performance metrics
+results = []
+for model_name, y_pred in predictions.items():
+    mae = mean_absolute_error(y_test, y_pred)
+    rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+    r2 = r2_score(y_test, y_pred)
+    r = np.corrcoef(y_test, y_pred)[0, 1]
+    results.append({"Model": model_name, "MAE": mae, "RMSE": rmse, "R": r, "R2": r2})
+
+#Display performance metrics as a DataFrame
+results_df = pd.DataFrame(results).set_index('Model')
+print(results_df.round(4))
 
 # Plot eigenvalues
 plt.figure(figsize=(8, 6))
