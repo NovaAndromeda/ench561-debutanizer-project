@@ -14,13 +14,14 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 df = pd.read_csv('debutanizer_data.csv')
 
 # Train Test Split
-X_train, X_test, y_train, y_test = ks.train_test_split(df.drop('y', axis=1), df['y'], test_size=0.2)
+X_train, X_test, y_train, y_test = ks.train_test_split(df.drop('y', axis=1), df['y'], test_size=0.5)
 
 # Statistical Models
 # Linear Regression (MLR)
 lr = LinearRegression()
 lr.fit(X_train, y_train)
 print("MLR Coefficients:", lr.coef_)
+print("MLR Intercept:", lr.intercept_)
 
 # Principal Component Regression (PCR)
 scaler = StandardScaler()
@@ -42,9 +43,10 @@ X_test_pca = pca.transform(X_test_scale)
 lr_pcr = LinearRegression()
 lr_pcr.fit(X_train_pca, y_train)
 print("PCR Coefficients:", lr_pcr.coef_)
+print("PCR Intercept:", lr_pcr.intercept_)
 
 #ANN Model (MLPRegressor)
-ann = MLPRegressor(hidden_layer_sizes=(10, 10), activation='relu', solver='lbfgs', max_iter=5000, random_state=0)
+ann = MLPRegressor(hidden_layer_sizes=(10, 10), activation='relu', solver='lbfgs', max_iter=5000)
 ann.fit(X_train_scale, y_train)
 
 predictions = {"MLR": lr.predict(X_test),
@@ -68,7 +70,7 @@ print(results_df.round(4))
 # Plot eigenvalues
 plt.figure(figsize=(8, 6))
 plt.plot(range(1, len(pca_all.explained_variance_)+1), pca_all.explained_variance_, marker='o')
-plt.title('Eigenvalues of Principal Components')
+plt.title('SCREE plot of Eigenvalues')
 plt.xlabel('Principal Components')
 plt.ylabel('Eigenvalues')
 plt.xticks(range(1, 8), ["PC1", "PC2", "PC3", "PC4", "PC5", "PC6", "PC7"])
