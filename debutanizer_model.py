@@ -14,7 +14,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 df = pd.read_csv('debutanizer_data.csv')
 
 # Train Test Split
-X_train, X_test, y_train, y_test = ks.train_test_split(df.drop('y', axis=1), df['y'], test_size=0.2)
+X_train, X_test, y_train, y_test = ks.train_test_split(df.drop('y', axis=1), df['y'], test_size=0.5)
 
 # Statistical Models
 # Linear Regression (MLR)
@@ -44,7 +44,7 @@ lr_pcr.fit(X_train_pca, y_train)
 print("PCR Coefficients:", lr_pcr.coef_)
 
 #ANN Model (MLPRegressor)
-ann = MLPRegressor(hidden_layer_sizes=(10, 10), activation='relu', solver='lbfgs', max_iter=5000, random_state=0)
+ann = MLPRegressor(hidden_layer_sizes=(10, 10), activation='relu', solver='lbfgs', max_iter=5000)
 ann.fit(X_train_scale, y_train)
 
 predictions = {"MLR": lr.predict(X_test),
@@ -64,6 +64,19 @@ for model_name, y_pred in predictions.items():
 #Display performance metrics as a DataFrame
 results_df = pd.DataFrame(results).set_index('Model')
 print(results_df.round(4))
+
+#Calculate MAE and  show Box Plot
+errors = [
+    np.abs(y_test - predictions["MLR"]),
+    np.abs(y_test - predictions["PCR"]),
+    np.abs(y_test - predictions["ANN"])]
+
+plt.boxplot(errors, labels=["MLR", "PCR", "ANN"])
+plt.title("Absolute Prediction Errors")
+plt.ylabel("Absolute Error")
+plt.xlabel("Model")
+plt.show()
+
 
 # Plot eigenvalues
 plt.figure(figsize=(8, 6))
